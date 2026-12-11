@@ -264,6 +264,8 @@ export default function ActivityDetail() {
               <Sparkles size={16} /> Generate ulang
             </button>
           )}
+
+          
           {!linked && (
             <button
               className="btn-danger ml-auto"
