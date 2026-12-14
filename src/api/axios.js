@@ -2,7 +2,7 @@ import axios from "axios";
 
 const baseURL = (
   import.meta.env.VITE_API_URL ||
-  "https://api.rizalf.my.id/api"
+  "https://api.rizalf.my.id/api" // new server api
 ).replace(/\/$/, "");
 
 // peringatan saat dev memanggil server production (penyebab CORS di kasus ini)
