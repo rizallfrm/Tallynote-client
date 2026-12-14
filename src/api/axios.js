@@ -2,7 +2,7 @@ import axios from "axios";
 
 const baseURL = (
   import.meta.env.VITE_API_URL ||
-  "https://tallynote-server-production-d76c.up.railway.app/api"
+  "https://api.rizalf.my.id/api"
 ).replace(/\/$/, "");
 
 // peringatan saat dev memanggil server production (penyebab CORS di kasus ini)
