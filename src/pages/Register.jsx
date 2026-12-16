@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import AuthShell from "../components/layout/AuthSHell";
+import AuthShell from "../components/layout/AuthShell";
 import GoogleButton from "../components/auth/GoogleButton";
 import { useAuth } from "../context/AuthContext";
 import { errMsg } from "../utils/format";
