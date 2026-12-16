@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api/axios";
-import AuthShell from "../components/layout/AutoShell";
+import AutoShell from "../components/layout/AutoShell";
 import { useToast } from "../context/ToastContext";
 import { errMsg } from "../utils/format";
 
@@ -32,7 +32,7 @@ export default function ForgotPassword() {
   });
 
   return (
-    <AuthShell
+    <AutoShell
       title="Lupa password"
       subtitle={step === 1 ? "Kami kirim kode 6 digit ke emailmu." : "Masukkan kode dan password barumu."}
       footer={<Link to="/login" className="font-medium text-primary-700 underline">Kembali ke halaman masuk</Link>}
@@ -62,6 +62,6 @@ export default function ForgotPassword() {
           <button type="button" className="w-full text-sm text-primary-700 underline" onClick={send}>Kirim ulang kode</button>
         )}
       </form>
-    </AuthShell>
+    </AutoShell>
   );
 }
