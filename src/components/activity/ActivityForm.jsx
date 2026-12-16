@@ -22,7 +22,6 @@ import {
 } from "../../utils/format";
 import { useAuth } from "../../context/AuthContext";
 
-
 const MIN = 100;
 const HINTS = [
   ["Yang dikerjakan", "Hari ini saya mengerjakan "],
@@ -173,6 +172,14 @@ export default function ActivityForm({
     </button>
   );
 
+  const [projects, setProjects] = useState([]);
+  useEffect(() => {
+    api
+      .get("/projects")
+      .then((r) => setProjects(r.data.filter((p) => p.status !== "done")))
+      .catch(() => {});
+  }, []);
+
   return (
     <form
       onSubmit={(e) => {
@@ -260,6 +267,25 @@ export default function ActivityForm({
             </button>
           </div>
         </div>
+        {projects.length > 0 && (
+          <div>
+            <label className="label">
+              Proyek <span className="text-stone-400">(opsional)</span>
+            </label>
+            <select
+              className="input"
+              value={f.project_id}
+              onChange={set("project_id")}
+            >
+              <option value="">Tanpa proyek</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       <div>

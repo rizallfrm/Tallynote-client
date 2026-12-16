@@ -1,5 +1,6 @@
 import { Sparkles, TrendingUp, CalendarCheck } from "lucide-react";
 import Logo from "../common/Logo";
+import { Link } from "react-router-dom";
 const APP_NAME = "Tallynote";
 
 export default function AuthShell({ title, subtitle, children, footer }) {
@@ -50,6 +51,17 @@ export default function AuthShell({ title, subtitle, children, footer }) {
           <h1 className="text-2xl font-semibold text-primary-dark">{title}</h1>
           <p className="mb-6 mt-1 text-sm text-stone-500">{subtitle}</p>
           {children}
+          <p className="mt-4 text-center text-xs text-stone-400">
+            Dengan melanjutkan, kamu menyetujui{" "}
+            <Link to="/terms" className="underline">
+              Syarat Layanan
+            </Link>{" "}
+            dan{" "}
+            <Link to="/privacy" className="underline">
+              Kebijakan Privasi
+            </Link>
+            .
+          </p>
           <p className="mt-6 text-center text-sm text-stone-500">{footer}</p>
         </div>
       </div>

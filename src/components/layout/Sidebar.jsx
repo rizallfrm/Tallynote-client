@@ -16,6 +16,10 @@ import {
   Sparkles,
   Tags,
   Target,
+  Bell,
+  FolderOpen,
+  History,
+  StickyNote,
   X,
   Users,
 } from "lucide-react";
@@ -23,6 +27,7 @@ import { useAuth } from "../../context/AuthContext";
 import Avatar from "../common/Avatar";
 import Logo from "../common/Logo";
 import ThemeToggle from "../common/ThemeToggle";
+import UnreadBadge from "../common/UnreadBadge";
 
 const GROUPS = (admin) => [
   {
@@ -46,6 +51,20 @@ const GROUPS = (admin) => [
     ],
   },
   {
+    label: "Jurnal",
+    items: [
+      { to: "/notes", label: "Catatan", icon: StickyNote },
+      { to: "/memory", label: "Memory Lane", icon: History },
+      { to: "/projects", label: "Proyek", icon: FolderOpen },
+    ],
+  },
+  {
+    label: "Akun",
+    items: [
+      { to: "/notifications", label: "Notifikasi", icon: Bell, badge: true },
+    ],
+  },
+  {
     label: "Lainnya",
     items: [
       { to: "/templates", label: "Template", icon: LayoutTemplate },
@@ -59,7 +78,7 @@ const GROUPS = (admin) => [
 
 const openPalette = () => window.dispatchEvent(new Event("open-palette"));
 
-function Item({ to, label, icon: Icon, end, compact }) {
+function Item({ to, label, icon: Icon, end, compact, badge }) {
   return (
     <NavLink
       to={to}
@@ -74,6 +93,7 @@ function Item({ to, label, icon: Icon, end, compact }) {
     >
       <Icon size={18} className="shrink-0" />
       {!compact && <span className="truncate">{label}</span>}
+      {badge && !compact && <UnreadBadge />}
     </NavLink>
   );
 }
