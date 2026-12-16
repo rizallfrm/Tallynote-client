@@ -76,6 +76,11 @@ export default function Login() {
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />
         </div>
+        <div className="-mt-2 text-right text-sm">
+          <Link to="/forgot-password" className="text-primary-700 underline">
+            Lupa password?
+          </Link>
+        </div>
         <button className="btn w-full" disabled={busy}>
           {busy ? "Masuk..." : "Masuk"}
         </button>

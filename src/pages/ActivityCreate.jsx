@@ -48,6 +48,7 @@ export default function ActivityCreate() {
         status: f.status, mode, tags: f.tags,
         description: f.description, learning: f.learning, obstacle: f.obstacle,
         deadline_at: fromLocalInput(f.deadline_at),
+        project_id: f.project_id ? Number(f.project_id) : null,
       };
       const payload = mode === "ai" ? { ...base, activity_input: f.activity_input } : base;
       const { activity } = await createActivity(payload);

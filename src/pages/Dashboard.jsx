@@ -20,7 +20,8 @@ import PlanWidget from "../components/activity/PlanWidget";
 import UpcomingDeadlines from "../components/activity/UpcomingDeadlines";
 import GettingStarted from "../components/common/GettingStarted";
 import WorkspacesWidget from "../components/together/WorkspacesWidget";
-
+import MoodWidget from "../components/life/MoodWidget";
+import MemoryWidget from "../components/life/MemoryWidget";
 
 const COLORS = [
   "#8B9A6E",
@@ -77,7 +78,8 @@ export default function Dashboard() {
       </div>
       {stats?.total === 0 && <GettingStarted />}
       <UpcomingDeadlines />
-      <PlanWidget onDone={() => fetchRecap("daily", today())} />{/* Stats */}
+      <PlanWidget onDone={() => fetchRecap("daily", today())} />
+      {/* Stats */}
       {!stats ? (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
@@ -131,7 +133,9 @@ export default function Dashboard() {
           targets.map((t) => <TargetBar key={t.id} t={t} />)
         )}
       </div>
-      <WorkspacesWidget /> 
+      <WorkspacesWidget />
+      <MoodWidget />
+      <MemoryWidget />
       {/* Heatmap + kategori */}
       {stats && (
         <div className="grid gap-4 lg:grid-cols-3">

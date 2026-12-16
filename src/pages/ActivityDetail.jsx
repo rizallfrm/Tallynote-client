@@ -100,6 +100,7 @@ export default function ActivityDetail() {
           learning: f.learning,
           obstacle: f.obstacle,
           tags: f.tags,
+          project_id: f.project_id ? Number(f.project_id) : null,
         }),
       );
       setEditing(false);

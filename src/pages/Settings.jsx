@@ -8,6 +8,8 @@ import { Link } from "react-router-dom";
 import BackupCard from "../components/settings/BackupCard";
 import NotificationCard from "../components/settings/NotificationCard";
 import CollabNotificationCard from "../components/settings/CollabNotificationCard";
+import SecurityCard from "../components/settings/SecurityCard";
+import LifePrefsCard from "../components/settings/LifePrefsCard";
 
 export default function Settings() {
   const { user, updateUser } = useAuth();
@@ -40,15 +42,14 @@ export default function Settings() {
     }
   };
 
+  const { applySession } = useAuth();
   const savePassword = async (e) => {
     e.preventDefault();
     try {
-      await api.put("/auth/password", pw);
+      const { data } = await api.put("/auth/password", pw);
+      applySession(data); // token baru, perangkat lain otomatis keluar
       setPw({ current_password: "", new_password: "" });
-      updateUser({ has_password: true });
-      toast.success(
-        user.has_password ? "Password diperbarui" : "Password dibuat",
-      );
+      toast.success("Password diperbarui");
     } catch (err) {
       toast.error(errMsg(err));
     }
@@ -105,6 +106,8 @@ export default function Settings() {
       </form>
       <BackupCard />
       <NotificationCard />
+      <LifePrefsCard />
+      <SecurityCard />
       <CollabNotificationCard />
       <form onSubmit={savePassword} className="card space-y-4">
         <h2 className="flex items-center gap-2 font-semibold">
