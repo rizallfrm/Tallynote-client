@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useEffect, useState } from "react";
 import api from "../api/axios";
 
@@ -75,9 +74,7 @@ export function AuthProvider({ children }) {
   };
 
   const updateUser = (patch) => {
-    setUser((previous) =>
-      previous ? { ...previous, ...patch } : previous
-    );
+    setUser((previous) => (previous ? { ...previous, ...patch } : previous));
   };
 
   return (
@@ -88,9 +85,10 @@ export function AuthProvider({ children }) {
         login,
         register,
         loginWithGoogle,
-        logout,
         verifyEmail,
+        logout,
         updateUser,
+        applySession: startSession,
       }}
     >
       {children}
