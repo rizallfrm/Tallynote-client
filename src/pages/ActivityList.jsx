@@ -1,298 +1,120 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import {
-  ArrowDownUp,
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-  Search,
-  X,
-} from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { AnimatePresence, motion } from "motion/react";
+import { ChevronLeft, ChevronRight, ListChecks, Search, SearchX, SlidersHorizontal } from "lucide-react";
+import api from "../api/axios";
 import { useActivity } from "../context/ActivityContext";
 import ActivityCard from "../components/activity/ActivityCard";
-import CopyButton from "../components/common/CopyButton";
-import { STATUS, activitiesToText, shiftDate, today } from "../utils/format";
+import EmptyState from "../components/common/EmptyState";
+import { Item, Stagger } from "../components/motion/Reveal";
+import { STATUS } from "../utils/format";
+import { EASE } from "../lib/motion";
 
-import { useSearchParams } from "react-router-dom"; // tambahkan ke impor react-router-dom yang sudah ada
-import { Star } from "lucide-react"; // tambahkan ke impor lucide-react
-import api from "../api/axios";
-
-const empty = {
-  q: "",
-  status: "",
-  category_id: "",
-  start: "",
-  end: "",
-  sort: "desc",
-  tag: "",
-  favorite: "",
-  source: "",
-};
+const empty = { status: "", category_id: "", source: "", tag: "", start: "", end: "", favorite: "", sort: "desc" };
 
 export default function ActivityList() {
   const { activities, pagination, categories, fetchActivities } = useActivity();
   const [sp] = useSearchParams();
   const [f, setF] = useState({ ...empty, tag: sp.get("tag") || "" });
   const [q, setQ] = useState("");
+  const [dq, setDq] = useState("");
   const [page, setPage] = useState(1);
-  const [tags, setTags] = useState([]);
-  useEffect(() => {
-    api
-      .get("/tags")
-      .then((r) => setTags(r.data))
-      .catch(() => {});
-  }, []);
-
+  const [open, setOpen] = useState(!!sp.get("tag"));
   const [loading, setLoading] = useState(true);
+  const [tags, setTags] = useState([]);
 
-  // debounce pencarian
+  useEffect(() => { api.get("/tags").then((r) => setTags(r.data)).catch(() => {}); }, []);
+
   useEffect(() => {
-    const id = setTimeout(() => {
-      setF((p) => ({ ...p, q }));
-      setPage(1);
-    }, 400);
+    const id = setTimeout(() => { setDq(q); setPage(1); }, 400);
     return () => clearTimeout(id);
   }, [q]);
 
   useEffect(() => {
     const params = { page, limit: 10, sort: f.sort };
-    [
-      "q",
-      "status",
-      "category_id",
-      "start",
-      "end",
-      "tag",
-      "favorite",
-      "source",
-    ].forEach((k) => {
-      if (f[k]) params[k] = f[k];
-    });
+    if (dq.trim()) params.q = dq.trim();
+    ["status", "category_id", "source", "tag", "start", "end", "favorite"].forEach((k) => { if (f[k]) params[k] = f[k]; });
     setLoading(true);
     fetchActivities(params).finally(() => setLoading(false));
-  }, [f, page, fetchActivities]);
+  }, [f, dq, page, fetchActivities]);
 
-  const change = (patch) => {
-    setF((p) => ({ ...p, ...patch }));
-    setPage(1);
-  };
-  const filtered =
-    f.q ||
-    f.status ||
-    f.category_id ||
-    f.start ||
-    f.end ||
-    f.tag ||
-    f.favorite ||
-    f.source;
-  const reset = () => {
-    setF(empty);
-    setQ("");
-    setPage(1);
-  };
-
-  const preset = (k) => {
-    const t = today();
-    if (k === "today") change({ start: t, end: t });
-    if (k === "week") change({ start: shiftDate("daily", t, -6), end: t });
-    if (k === "month") {
-      const d = new Date();
-      change({
-        start: `${t.slice(0, 8)}01`,
-        end: new Date(d.getFullYear(), d.getMonth() + 1, 0).toLocaleDateString(
-          "en-CA",
-        ),
-      });
-    }
-    if (k === "all") change({ start: "", end: "" });
-  };
-
-  const rangeActive = (k) => {
-    const t = today();
-    if (k === "today") return f.start === t && f.end === t;
-    if (k === "week")
-      return f.start === shiftDate("daily", t, -6) && f.end === t;
-    if (k === "month")
-      return (
-        f.start === `${t.slice(0, 8)}01` &&
-        !!f.end &&
-        f.end.slice(0, 7) === t.slice(0, 7)
-      );
-    return !f.start && !f.end;
-  };
+  const change = (patch) => { setF((p) => ({ ...p, ...patch })); setPage(1); };
+  const count = ["status", "category_id", "source", "tag", "start", "end", "favorite"].filter((k) => f[k]).length + (f.sort === "asc" ? 1 : 0);
+  const filtered = count > 0 || dq.trim();
+  const reset = () => { setF(empty); setQ(""); setDq(""); setPage(1); };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Riwayat Aktivitas</h1>
-          <p className="text-sm text-stone-500">
-            {pagination.total} aktivitas ditemukan
-          </p>
+    <div className="space-y-4">
+      <div className="flex gap-2">
+        <div className="relative flex-1">
+          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+          <input className="input !pl-10" placeholder="Cari judul, cerita, pembelajaran, kendala..." value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-        <div className="flex gap-2">
-          {activities.length > 0 && (
-            <CopyButton
-              text={() => activitiesToText(activities)}
-              label="Salin halaman ini"
-            />
-          )}
-          <Link to="/activities/new" className="btn hidden sm:inline-flex">
-            <Plus size={18} /> Tambah
-          </Link>
-        </div>
+        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
+          className={`btn-ghost relative ${open ? "!bg-primary-50" : ""}`}>
+          <SlidersHorizontal size={16} /> <span className="hidden sm:inline">Filter</span>
+          {count > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-primary-600 px-1.5 text-[10px] font-semibold text-white">{count}</span>}
+        </button>
       </div>
 
-      <div className="card space-y-3">
-        <div className="relative">
-          <Search
-            size={18}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400"
-          />
-          <input
-            className="input !pl-10"
-            placeholder="Cari judul, cerita, uraian, pembelajaran, kendala..."
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            className={`chip ${f.favorite ? "chip-active" : ""}`}
-            onClick={() => change({ favorite: f.favorite ? "" : "1" })}
-          >
-            <Star size={13} className="mr-1" /> Favorit
-          </button>
-          {tags.slice(0, 12).map((t) => (
-            <button
-              key={t.id}
-              className={`chip ${f.tag === t.name ? "chip-active" : ""}`}
-              onClick={() => change({ tag: f.tag === t.name ? "" : t.name })}
-            >
-              #{t.name} <span className="ml-1 opacity-60">{t.count}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="chip-row">
-          {[
-            ["", "Semua sumber"],
-            ["personal", "Pribadi"],
-            ["together", "Together"],
-          ].map(([k, l]) => (
-            <button
-              key={k}
-              className={`chip ${f.source === k ? "chip-active" : ""}`}
-              onClick={() => change({ source: k })}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {[
-            ["all", "Semua tanggal"],
-            ["today", "Hari ini"],
-            ["week", "7 hari"],
-            ["month", "Bulan ini"],
-          ].map(([k, label]) => (
-            <button
-              key={k}
-              className={`chip ${rangeActive(k) ? "chip-active" : ""}`}
-              onClick={() => preset(k)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-4">
-          <select
-            className="input"
-            value={f.category_id}
-            onChange={(e) => change({ category_id: e.target.value })}
-          >
-            <option value="">Semua kategori</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          <input
-            type="date"
-            className="input"
-            value={f.start}
-            onChange={(e) => change({ start: e.target.value })}
-            aria-label="Dari tanggal"
-          />
-          <input
-            type="date"
-            className="input"
-            value={f.end}
-            onChange={(e) => change({ end: e.target.value })}
-            aria-label="Sampai tanggal"
-          />
-          <button
-            className="btn-ghost"
-            onClick={() => change({ sort: f.sort === "desc" ? "asc" : "desc" })}
-          >
-            <ArrowDownUp size={16} />{" "}
-            {f.sort === "desc" ? "Terbaru dulu" : "Terlama dulu"}
-          </button>
-        </div>
-
-        {filtered && (
-          <button
-            className="flex items-center gap-1 text-sm text-primary-dark underline"
-            onClick={reset}
-          >
-            <X size={14} /> Reset filter
-          </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div className="overflow-hidden" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22, ease: EASE }}>
+            <div className="card grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <select className="input" aria-label="Status" value={f.status} onChange={(e) => change({ status: e.target.value })}>
+                <option value="">Semua status</option>
+                {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+              </select>
+              <select className="input" aria-label="Kategori" value={f.category_id} onChange={(e) => change({ category_id: e.target.value })}>
+                <option value="">Semua kategori</option>
+                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              <select className="input" aria-label="Sumber" value={f.source} onChange={(e) => change({ source: e.target.value })}>
+                <option value="">Semua sumber</option>
+                <option value="personal">Pribadi</option>
+                <option value="together">Together</option>
+              </select>
+              <select className="input" aria-label="Tag" value={f.tag} onChange={(e) => change({ tag: e.target.value })}>
+                <option value="">Semua tag</option>
+                {tags.map((t) => <option key={t.id} value={t.name}>#{t.name} ({t.count})</option>)}
+              </select>
+              <input type="date" className="input" aria-label="Dari tanggal" value={f.start} onChange={(e) => change({ start: e.target.value })} />
+              <input type="date" className="input" aria-label="Sampai tanggal" value={f.end} onChange={(e) => change({ end: e.target.value })} />
+              <select className="input" aria-label="Urutan" value={f.sort} onChange={(e) => change({ sort: e.target.value })}>
+                <option value="desc">Terbaru dulu</option>
+                <option value="asc">Terlama dulu</option>
+              </select>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" className="h-4 w-4 accent-[rgb(106,120,80)]" checked={!!f.favorite}
+                  onChange={(e) => change({ favorite: e.target.checked ? "1" : "" })} /> Hanya favorit
+              </label>
+              {filtered && <button type="button" className="text-left text-sm text-primary-700 underline" onClick={reset}>Reset semua</button>}
+            </div>
+          </motion.div>
         )}
-      </div>
+      </AnimatePresence>
+
+      <p className="text-sm text-stone-500">{pagination.total} aktivitas</p>
 
       {loading ? (
-        <div className="space-y-3">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="skeleton h-24" />
-          ))}
-        </div>
+        <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="skeleton h-20" />)}</div>
       ) : activities.length === 0 ? (
-        <div className="card py-10 text-center text-stone-500">
-          {filtered
-            ? "Tidak ada aktivitas yang cocok dengan filter."
-            : "Belum ada aktivitas."}
-        </div>
+        <EmptyState icon={filtered ? SearchX : ListChecks}
+          title={filtered ? "Tidak ada hasil" : "Belum ada aktivitas"}
+          description={filtered ? "Coba ubah kata kunci atau reset filter." : "Mulai catat aktivitas pertamamu."}
+          action={!filtered && <Link to="/activities/new" className="btn">Catat aktivitas</Link>} />
       ) : (
-        <div className="space-y-3">
-          {activities.map((a) => (
-            <ActivityCard key={a.id} activity={a} />
-          ))}
-        </div>
+        <Stagger key={page} className="space-y-2" gap={0.04}>
+          {activities.map((a) => <Item key={a.id}><ActivityCard activity={a} /></Item>)}
+        </Stagger>
       )}
 
       {pagination.pages > 1 && (
-        <div className="flex items-center justify-center gap-4">
-          <button
-            className="btn-ghost"
-            disabled={page <= 1}
-            onClick={() => setPage(page - 1)}
-          >
-            <ChevronLeft size={16} />
-          </button>
-          <span className="text-sm text-stone-500">
-            Halaman {pagination.page} / {pagination.pages}
-          </span>
-          <button
-            className="btn-ghost"
-            disabled={page >= pagination.pages}
-            onClick={() => setPage(page + 1)}
-          >
-            <ChevronRight size={16} />
-          </button>
+        <div className="flex items-center justify-center gap-3">
+          <button className="icon-btn" aria-label="Sebelumnya" disabled={page <= 1} onClick={() => setPage(page - 1)}><ChevronLeft size={18} /></button>
+          <span className="text-sm text-stone-500">{pagination.page} / {pagination.pages}</span>
+          <button className="icon-btn" aria-label="Berikutnya" disabled={page >= pagination.pages} onClick={() => setPage(page + 1)}><ChevronRight size={18} /></button>
         </div>
       )}
     </div>
