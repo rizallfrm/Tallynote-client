@@ -1,24 +1,39 @@
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import api from "../api/axios";
 
+let count = 0;
+let users = 0;
+let timer = null;
+const subs = new Set();
+const emit = () => subs.forEach((f) => f());
+
+async function load() {
+  if (document.hidden) return;
+  try { count = (await api.get("/app-notifications/count")).data.unread; emit(); } catch { /* abaikan */ }
+}
+function start() {
+  if (timer) return;
+  load();
+  timer = setInterval(load, 120000);
+  document.addEventListener("visibilitychange", load);
+  window.addEventListener("notifications-changed", load);
+}
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  count = 0;
+  document.removeEventListener("visibilitychange", load);
+  window.removeEventListener("notifications-changed", load);
+}
+
 export default function useUnread() {
-  const [n, setN] = useState(0);
   useEffect(() => {
-    let alive = true;
-    const load = () => {
-      if (document.hidden) return; // tab tersembunyi tidak menyentuh database
-      api.get("/app-notifications/count").then((r) => alive && setN(r.data.unread)).catch(() => {});
-    };
-    load();
-    const id = setInterval(load, 120000);
-    document.addEventListener("visibilitychange", load);
-    window.addEventListener("notifications-changed", load);
-    return () => {
-      alive = false;
-      clearInterval(id);
-      document.removeEventListener("visibilitychange", load);
-      window.removeEventListener("notifications-changed", load);
-    };
+    users++;
+    start();
+    return () => { users--; if (users === 0) stop(); };
   }, []);
-  return n;
+  return useSyncExternalStore(
+    (cb) => { subs.add(cb); return () => subs.delete(cb); },
+    () => count
+  );
 }
