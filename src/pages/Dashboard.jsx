@@ -8,7 +8,7 @@ import { useActivity } from "../context/ActivityContext";
 import { useToast } from "../context/ToastContext";
 import ActivityCard from "../components/activity/ActivityCard";
 import GettingStarted from "../components/common/GettingStarted";
-import Heatmap from "../components/summary/Heatmap";
+import Heatmap from "../components/summary/HeatMap";
 import WeekCard from "../components/summary/WeekCard";
 import MoodWidget from "../components/life/MoodWidget";
 import MemoryWidget from "../components/life/MemoryWidget";
